@@ -1,5 +1,6 @@
 from nicegui import ui
 
+from composants import CarteParametres
 from layout import mise_en_page
 
 
@@ -10,13 +11,7 @@ def creer_page():
         """Affiche les paramètres et commandes de démonstration désactivés."""
         with mise_en_page('Paramètres'):
             with ui.element('div').classes('two section'):
-                with ui.card().classes('surface feature'):
-                    ui.label('Paramètres du système').classes('card-heading')
-                    ui.label('Valeurs utilisées par le système.').classes('body-copy')
-                    ui.number('Seuil minimal d’humidité (%)', value=30, min=0, max=100).classes('setting-input').props('outlined disable')
-                    ui.number('Seuil de luminosité (lux)', value=10000, min=1, max=200000).classes('setting-input').props('outlined disable')
-                    ui.number('Durée d’arrosage (secondes · 3 max)', value=3, min=0.1, max=3, step=0.1).classes('setting-input').props('outlined disable')
-                    ui.button('Enregistrer les paramètres').classes('primary-button').disable()
+                CarteParametres()
                 with ui.element('div').classes('settings-stack'):
                     with ui.card().classes('surface feature'):
                         ui.label('Commandes').classes('card-heading')

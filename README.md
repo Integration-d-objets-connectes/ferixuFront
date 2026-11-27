@@ -20,7 +20,7 @@ Ouvrir http://localhost:8080. Pour arrêter le serveur, utiliser Ctrl+C.
 - `main.py` : enregistrement des pages et lancement.
 - `layout.py` : navigation et mise en page communes.
 - `pages/` : une page par route (`/`, `/historique`, `/parametres`).
-- `composants/` : éléments d’interface réutilisables.
+- `composants/` : cartes des mesures et des paramètres, construites séparément des pages, comme dans [`client-iot`, l’exemple du cours](https://github.com/5P0-Integration-d-objets-connectes/client-iot).
 - `models/` : structures et données d’exemple, séparées de l’affichage.
 - `assets/` : styles de la maquette.
 
