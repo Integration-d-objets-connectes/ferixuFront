@@ -15,7 +15,7 @@ python main.py
 
 Ouvrir http://localhost:8080. Pour arrêter le serveur, utiliser Ctrl+C.
 
-## Organisation
+## Structure selon `client-iot`
 
 - `main.py` : enregistrement des pages et lancement.
 - `layout.py` : navigation et mise en page communes.
@@ -25,6 +25,12 @@ Ouvrir http://localhost:8080. Pour arrêter le serveur, utiliser Ctrl+C.
 - `assets/` : styles de la maquette.
 
 Cette structure suit les [notes du cours](https://cours-5.gitbook.io/420-5p0-integration-dobjets-connectes/app-client-nicegui/structure-du-projet) et l’exemple [Le nid familial](https://github.com/5P0-Integration-d-objets-connectes/le-nid-familial). Les graphiques utilisent `ui.echart`, comme dans les [notes sur les graphiques](https://cours-5.gitbook.io/420-5p0-integration-dobjets-connectes/app-client-nicegui/graphiques-et-autre). Le point d’entrée et la version de NiceGUI s’inspirent aussi de [demo-nicegui-app-form-valid](https://github.com/5P0-Integration-d-objets-connectes/demo-nicegui-app-form-valid).
+
+## Place dans le diagramme de remise
+
+NiceGUI lit l’état courant et les historiques via FastAPI. Les données viennent de MongoDB Atlas, alimenté par le service d’ingestion. Le diagramme ajoute deux échanges avec EMQX, l’abonnement aux mesures et états du Pi et l’envoi des commandes et des paramètres. Le branchement des pages à FastAPI est en cours. Le direct MQTT et les contrôles restent à brancher.
+
+Le [diagramme de remise et la répartition des responsabilités](../ferixuBackend/documentation/README.md#responsabilités-selon-le-schéma-de-remise) se trouvent dans la documentation du projet.
 
 ## Modèles de données
 
