@@ -24,7 +24,10 @@ def creer_page():
                 plante = Plante.model_validate(await lire_plante_api())
             except ERREURS_LECTURE:
                 plante = Plante(id=config.PLANTE_ID)
-                ui.notify("Historique indisponible : en attente du Pi.", type="warning")
+                ui.notify("Impossible de charger les données depuis l’API.", type="warning")
+                arrosages_en_24h = "—"
+            else:
+                arrosages_en_24h = str(plante.arrosages_en_24h)
 
             commandes_en_attente: set[str] = set()
             # Dernière couleur vue, pour notifier seulement au passage en alerte
@@ -53,6 +56,7 @@ def creer_page():
 
                     async def envoyer_commande(action: str) -> None:
                         """Envoie la commande à l'API et attend la réponse du Pi."""
+                        ui.notify("Envoi de la commande…", type="info", timeout=1500)
                         identifiant = await envoyer_api("POST", "/api/commandes", {"action": action})
                         if identifiant:
                             commandes_en_attente.add(identifiant)
@@ -69,7 +73,7 @@ def creer_page():
                         )
                     with ui.row().classes("activity-row"):
                         ui.label("Arrosages dans les dernières 24 h")
-                        label_24h = ui.label(str(plante.arrosages_en_24h)).classes(
+                        label_24h = ui.label(arrosages_en_24h).classes(
                             "activity-value"
                         )
 
@@ -90,7 +94,7 @@ def creer_page():
                 label_maj.text = f"Dernière mise à jour · {date_locale(statut.get('horodatage'))}"
                 dernier = statut.get("dernier_arrosage") or {}
                 label_arrosage.text = date_locale(dernier.get("horodatage"))
-                label_24h.text = str(statut.get("arrosages_en_24h", 0))
+                label_24h.text = nombre(statut.get("arrosages_en_24h"))
 
                 # Notification : passage en état d'alerte (feu rouge)
                 couleur = statut.get("couleur")

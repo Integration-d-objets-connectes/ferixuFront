@@ -2,6 +2,7 @@
 # @author Claude (coéquipier IA)
 
 from collections.abc import Awaitable, Callable
+from functools import partial
 
 from nicegui import ui
 
@@ -32,5 +33,5 @@ class CarteCommandes(ui.card):
             with ui.row().classes("gap-2"):
                 for action, (texte, icone) in ACTIONS.items():
                     ui.button(
-                        texte, icon=icone, on_click=lambda a=action: self._action_sur_envoi(a)
+                        texte, icon=icone, on_click=partial(self._action_sur_envoi, action)
                     )

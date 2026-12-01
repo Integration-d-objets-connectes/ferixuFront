@@ -47,6 +47,10 @@ envoie le formulaire. Vérifie la confirmation de réception du Pi et la carte
 **Configuration appliquée par le Pi**. Si l’appel expire après une période
 d’inactivité, ouvre `/docs` sur l’URL de FastAPI puis réessaie.
 
+Les appels HTTP partent du serveur NiceGUI. Pour vérifier un clic sur une
+commande manuelle, cherche `Appel FastAPI POST /api/commandes` dans les
+journaux du service frontend sur Render.
+
 ## Structure selon `client-iot`
 
 - `main.py` : enregistrement des pages et lancement.
