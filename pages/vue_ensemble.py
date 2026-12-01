@@ -10,7 +10,7 @@ from api_ferixu import ERREURS_LECTURE, date_locale, envoyer_api, lire_plante_ap
 from composants import CarteCommandes, CarteEtat, CarteMesure
 from layout import mise_en_page
 from models import Plante
-from temps_reel import abonne, notifier_resultats
+from temps_reel import abonne, notifier_resultats, suivre_commande
 
 RESERVOIR = {True: "Vide", False: "Suffisant", None: "—"}
 
@@ -29,7 +29,7 @@ def creer_page():
             else:
                 arrosages_en_24h = str(plante.arrosages_en_24h)
 
-            commandes_en_attente: set[str] = set()
+            commandes_en_attente: dict[str, float] = {}
             # Dernière couleur vue, pour notifier seulement au passage en alerte
             etat_page = {"couleur": None}
 
@@ -59,8 +59,8 @@ def creer_page():
                         ui.notify("Envoi de la commande…", type="info", timeout=1500)
                         identifiant = await envoyer_api("POST", "/api/commandes", {"action": action})
                         if identifiant:
-                            commandes_en_attente.add(identifiant)
-                            ui.notify("Commande envoyée au Pi", type="info")
+                            suivre_commande(commandes_en_attente, identifiant)
+                            ui.notify("Commande acceptée par l’API. En attente du Pi.", type="info")
 
                     CarteCommandes(action_sur_envoi=envoyer_commande)
 
