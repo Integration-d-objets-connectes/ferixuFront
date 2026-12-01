@@ -16,6 +16,37 @@ python main.py
 
 Renseigner `API_URL`, `PLANTE_ID` et le broker (`MQTT_HOTE`, `MQTT_PORT`, `MQTT_UTILISATEUR`, `MQTT_MOT_DE_PASSE`) dans `.env`, placer `emqxsl-ca.crt` à la racine, démarrer FastAPI, puis ouvrir http://localhost:8080. Pour arrêter le serveur, utiliser Ctrl+C.
 
+## Déploiement sur Render
+
+Pour la version du frontend connectée à FastAPI et à EMQX, crée un service
+web Python à partir de ce dépôt et sélectionne la branche `deploiement`. Utilise `pip install -r requirements.txt`
+pour la construction et `python main.py` pour le démarrage, comme dans
+le [guide du cours](https://cours-5.gitbook.io/420-5p0-integration-dobjets-connectes/etapes-de-deploiement-api-et-client).
+Le serveur écoute sur le port `PORT` fourni par Render. Le certificat `emqxsl-ca.crt` doit être présent à la racine pour la connexion MQTT.
+
+Dans l’onglet **Environment** du service frontend, ajoute les variables
+du [fichier `.env.example`](.env.example) avec les valeurs de ton déploiement.
+Si tu fixes `PYTHON_VERSION`, la version vérifiée localement est `3.14.7`.
+
+| Variable | Valeur sur Render |
+| --- | --- |
+| `API_URL` | URL publique de FastAPI, par exemple `https://ferixu-api.onrender.com` |
+| `PLANTE_ID` | Identifiant configuré sur le Raspberry Pi, par exemple `1` |
+| `MQTT_HOTE` | Nom d’hôte du broker EMQX Cloud |
+| `MQTT_PORT` | `8883`, le port TLS du projet |
+| `MQTT_UTILISATEUR` | Nom d’utilisateur MQTT du frontend |
+| `MQTT_MOT_DE_PASSE` | Mot de passe MQTT du frontend, à saisir dans Render |
+
+Pour vérifier l’historique, ouvre la page **Historique** et vérifie qu’elle
+affiche les mesures de la plante enregistrées par l’ingestion. NiceGUI
+charge ces mesures via `API_URL`. Les variables MongoDB se configurent
+dans FastAPI et dans le service d’ingestion.
+
+Pour tester le parcours du cours, ouvre **Paramètres**, modifie un seuil et
+envoie le formulaire. Vérifie la confirmation de réception du Pi et la carte
+**Configuration appliquée par le Pi**. Si l’appel expire après une période
+d’inactivité, ouvre `/docs` sur l’URL de FastAPI puis réessaie.
+
 ## Structure selon `client-iot`
 
 - `main.py` : enregistrement des pages et lancement.
