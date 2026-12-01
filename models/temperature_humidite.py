@@ -1,10 +1,13 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
 class TemperatureHumidite(BaseModel):
-    """Une mesure de température et d'humidité brute de l'historique."""
+    """Une mesure du sol, renvoyée par GET /api/plantes/{id}/temperature-humidite."""
 
+    plante_id: int
+    horodatage: datetime
     temperature_c: float
     humidite_brut: float
-    horodatage: str
-    plante_id: int
+    humidite_pct: float | None = None

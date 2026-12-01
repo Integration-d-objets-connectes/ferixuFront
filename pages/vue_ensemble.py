@@ -1,37 +1,105 @@
+# @author Félix Lachapelle
+# @author Claude (coéquipier IA)
+
+"""Tableau de bord : état du système en temps réel (MQTT) et pilotage manuel."""
+
 from nicegui import ui
 
-from composants import CarteMesure
+import config
+from api_ferixu import ERREURS_LECTURE, date_locale, envoyer_api, lire_plante_api, nombre
+from composants import CarteCommandes, CarteEtat, CarteMesure
 from layout import mise_en_page
-from models.donnees_exemple import MESURES
+from models import Plante
+from temps_reel import abonne, notifier_resultats
+
+RESERVOIR = {True: "Vide", False: "Suffisant", None: "—"}
 
 
 def creer_page():
-    @ui.page('/')
-    def page():
-        with mise_en_page('Vue d’ensemble'):
-            with ui.element('section').classes('section'):
-                with ui.row().classes('section-title'):
-                    ui.label('Les dernières mesures').classes('section-heading')
-                    ui.label('Dernière mise à jour : 30 oct. 2026 · 16 h 10').classes('subtle')
-                with ui.element('div').classes('metrics'):
-                    for mesure in MESURES:
-                        CarteMesure(mesure)
-            with ui.element('div').classes('three section'):
-                with ui.card().classes('surface feature'):
-                    ui.label('ÉTAT DE LA PLANTE').classes('eyebrow')
-                    ui.label('●  Normal · feu vert').classes('status-pill')
-                    ui.label('Sol suffisamment humide, objectif de lumière atteint et réservoir suffisant.').classes('body-copy')
-                    ui.html('<div class="legend"><span>🟢 Normal</span><span>🟡 À surveiller</span><span>🔴 Urgent</span></div>')
-                with ui.card().classes('surface feature'):
-                    ui.label('LUMIÈRE REÇUE AUJOURD’HUI').classes('eyebrow')
-                    ui.label('6 h 10').classes('big')
-                    ui.label('Objectif de lumière : 6 à 8 h par jour au-dessus de 10 000 lux.').classes('body-copy')
-                    ui.html('<div class="progress light-progress" role="img" aria-label="6 h 10 sur 8 h"><i style="width:77%"></i></div>')
-                    ui.label('Objectif minimal de 6 h atteint.').classes('subtle')
-                with ui.card().classes('surface feature'):
-                    ui.label('ARROSAGE').classes('eyebrow')
-                    ui.label('Mode automatique activé').classes('card-heading')
-                    for nom, valeur in [('Dernier arrosage', '30 oct. · 07 h 42'), ('Arrosages dans les dernières 24 h', '2'), ('Prochain arrosage automatique', 'Disponible')]:
-                        with ui.row().classes('activity-row'):
-                            ui.label(nom)
-                            ui.label(valeur).classes('activity-value')
+    @ui.page("/")
+    async def page():
+        with mise_en_page("Vue d’ensemble"):
+            # Dernier état enregistré (API), remplacé ensuite par le temps réel (MQTT)
+            try:
+                plante = Plante.model_validate(await lire_plante_api())
+            except ERREURS_LECTURE:
+                plante = Plante(id=config.PLANTE_ID)
+                ui.notify("Historique indisponible : en attente du Pi.", type="warning")
+
+            commandes_en_attente: set[str] = set()
+            # Dernière couleur vue, pour notifier seulement au passage en alerte
+            etat_page = {"couleur": None}
+
+            with ui.element("section").classes("section"):
+                with ui.row().classes("section-title"):
+                    ui.label(plante.nom or "Dernières mesures").classes("section-heading")
+                    label_maj = ui.label(
+                        f"Dernière mise à jour · {date_locale(plante.horodatage)}"
+                    ).classes("subtle")
+                with ui.element("div").classes("metrics"):
+                    carte_humidite = CarteMesure(
+                        "Humidité du sol", "water_drop", nombre(plante.humidite_pct), "%"
+                    )
+                    carte_temperature = CarteMesure(
+                        "Température du sol", "device_thermostat",
+                        nombre(plante.temperature_c), "°C",
+                    )
+                    carte_lux = CarteMesure("Luminosité", "light_mode", nombre(plante.lux), "lux")
+                    carte_reservoir = CarteMesure("Réservoir", "water", RESERVOIR[plante.eau_vide])
+
+            with ui.element("section").classes("section"):
+                with ui.element("div").classes("history-grid"):
+                    carte_etat = CarteEtat()
+
+                    async def envoyer_commande(action: str) -> None:
+                        """Envoie la commande à l'API et attend la réponse du Pi."""
+                        identifiant = await envoyer_api("POST", "/api/commandes", {"action": action})
+                        if identifiant:
+                            commandes_en_attente.add(identifiant)
+                            ui.notify("Commande envoyée au Pi", type="info")
+
+                    CarteCommandes(action_sur_envoi=envoyer_commande)
+
+                with ui.card().classes("surface feature"):
+                    ui.label("Arrosage").classes("card-heading")
+                    with ui.row().classes("activity-row"):
+                        ui.label("Dernier arrosage")
+                        label_arrosage = ui.label(date_locale(plante.dernier_arrosage)).classes(
+                            "activity-value"
+                        )
+                    with ui.row().classes("activity-row"):
+                        ui.label("Arrosages dans les dernières 24 h")
+                        label_24h = ui.label(str(plante.arrosages_en_24h)).classes(
+                            "activity-value"
+                        )
+
+            def rafraichir() -> None:
+                """Met à jour la page avec le dernier statut reçu du broker."""
+                notifier_resultats(commandes_en_attente)
+                statut = abonne.dernier(config.TOPIC_STATUT)
+                carte_etat.mettre_a_jour(statut, abonne.est_connecte())
+                if statut is None:
+                    return
+
+                mesures = statut.get("mesures", {})
+                sol = mesures.get("sol", {})
+                carte_humidite.mettre_a_jour(nombre(sol.get("humidite_pct")))
+                carte_temperature.mettre_a_jour(nombre(sol.get("temperature_c")))
+                carte_lux.mettre_a_jour(nombre(mesures.get("lumiere", {}).get("lux")))
+                carte_reservoir.mettre_a_jour(RESERVOIR[mesures.get("eau", {}).get("vide")])
+                label_maj.text = f"Dernière mise à jour · {date_locale(statut.get('horodatage'))}"
+                dernier = statut.get("dernier_arrosage") or {}
+                label_arrosage.text = date_locale(dernier.get("horodatage"))
+                label_24h.text = str(statut.get("arrosages_en_24h", 0))
+
+                # Notification : passage en état d'alerte (feu rouge)
+                couleur = statut.get("couleur")
+                if couleur == "rouge" and etat_page["couleur"] not in (None, "rouge"):
+                    ui.notify(
+                        "Alerte : sol trop sec, réservoir vide ou manque de lumière",
+                        type="warning",
+                    )
+                etat_page["couleur"] = couleur
+
+            rafraichir()
+            ui.timer(config.PERIODE_RAFRAICHISSEMENT, rafraichir)

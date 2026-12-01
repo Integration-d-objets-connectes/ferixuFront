@@ -1,19 +1,25 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
 class Plante(BaseModel):
-    """État et paramètres d'une plante associés à un utilisateur."""
+    """État courant de la plante, renvoyé par GET /api/plantes/{id}.
+
+    Les dates sont en UTC; les convertir à l'heure locale pour l'affichage.
+    """
 
     id: int
-    nom: str
-    temperature_c: float
-    humidite_brut: float
-    eau_vide: bool
-    lux: float
-    dernier_arrosage: str
-    arrosages_en_24h: int
-    horodatage: str
-    intervalle_arrosage: float
-    seuil_humidite: float
-    seuil_luminosite: float
-    utilisateur_id: int
+    nom: str | None = None
+    temperature_c: float | None = None
+    humidite_brut: float | None = None
+    humidite_pct: float | None = None
+    lux: float | None = None
+    eau_vide: bool | None = None
+    utilisateur_id: int | None = None
+    intervalle_arrosage: int = 30
+    seuil_humidite: float | None = None
+    seuil_luminosite: float | None = None
+    dernier_arrosage: datetime | None = None
+    arrosages_en_24h: int = 0
+    horodatage: datetime | None = None
