@@ -11,10 +11,16 @@ python3 -m venv .venv
 source .venv/bin/activate  # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
+```
+
+Renseigne les variables de `.env` et vérifie que `emqxsl-ca.crt` est à la
+racine. Si l’API tourne en local, démarre-la avant de lancer le frontend.
+
+```bash
 python main.py
 ```
 
-Renseigner `API_URL`, `PLANTE_ID` et le broker (`MQTT_HOTE`, `MQTT_PORT`, `MQTT_UTILISATEUR`, `MQTT_MOT_DE_PASSE`) dans `.env`, placer `emqxsl-ca.crt` à la racine, démarrer FastAPI, puis ouvrir http://localhost:8080. Pour arrêter le serveur, utiliser Ctrl+C.
+Ouvre http://localhost:8080. Pour arrêter le serveur, utilise Ctrl+C.
 
 ## Déploiement sur Render
 
@@ -30,17 +36,18 @@ Si tu fixes `PYTHON_VERSION`, la version vérifiée localement est `3.14.7`.
 
 | Variable | Valeur sur Render |
 | --- | --- |
-| `API_URL` | URL publique de FastAPI, par exemple `https://ferixu-api.onrender.com` |
+| `API_URL` | URL publique du service FastAPI, sans `/api` ni `/docs` |
 | `PLANTE_ID` | Identifiant configuré sur le Raspberry Pi, par exemple `1` |
 | `MQTT_HOTE` | Nom d’hôte du broker EMQX Cloud |
 | `MQTT_PORT` | `8883`, le port TLS du projet |
 | `MQTT_UTILISATEUR` | Nom d’utilisateur MQTT du frontend |
 | `MQTT_MOT_DE_PASSE` | Mot de passe MQTT du frontend, à saisir dans Render |
 
-Pour vérifier l’historique, ouvre la page **Historique** et vérifie qu’elle
-affiche les mesures de la plante enregistrées par l’ingestion. NiceGUI
-charge ces mesures via `API_URL`. Les variables MongoDB se configurent
-dans FastAPI et dans le service d’ingestion.
+Avant de tester NiceGUI, ouvre `/api/sante` sur l’URL de FastAPI et
+vérifie que `mongodb` et `mqtt` indiquent `ok`. Sur la page **Historique**,
+les graphiques du sol et de la lumière utilisent les routes
+`/api/plantes/{id}/temperature-humidite` et `/api/plantes/{id}/lumiere`.
+Les variables MongoDB se configurent dans FastAPI et dans l’ingestion.
 
 Pour tester le parcours du cours, ouvre **Paramètres**, modifie un seuil et
 envoie le formulaire. Vérifie la confirmation de réception du Pi et la carte
@@ -81,9 +88,13 @@ Les modèles Pydantic dans `models/` valident les réponses de FastAPI.
 | Modèle | Rôle et utilisation prévue |
 | --- | --- |
 | `Plante` | État courant et paramètres d'une plante. Utilisé par la vue d'ensemble et la page des paramètres; `utilisateur_id` identifie son propriétaire. |
-| `TemperatureHumidite` | Une mesure historique de température et d'humidité brute pour les graphiques. `plante_id` identifie la plante. |
-| `Lumiere` | Une mesure historique de luminosité en lux pour les graphiques. `plante_id` identifie la plante. |
+| `TemperatureHumidite` | Une mesure historique de température et d’humidité pour les graphiques. |
+| `Lumiere` | Une mesure historique de luminosité en lux pour les graphiques. |
 | `Arrosage` | Un événement d'arrosage, automatique si `auto` vaut `True`. L'API utilise l'historique pour calculer `arrosages_en_24h` dans `Plante`. |
 | `Utilisateur` | Identité et champ `passwd` prévus pour l'authentification future; aucune authentification n'est encore implémentée. |
 
-L’API renvoie les horodatages au format ISO 8601 en UTC. L’interface les affiche à l’heure de Toronto, au format québécois (`2026-12-08 14 h 30`). `humidite_brut` est une mesure brute, `humidite_pct` le pourcentage calibré, `seuil_humidite` est exprimé en pourcentage et `intervalle_arrosage` en minutes.
+L’API sélectionne la plante par son identifiant dans l’URL. Les mesures
+peuvent donc être renvoyées sans champ `plante_id`. Les horodatages sont
+renvoyés en UTC au format ISO 8601 et affichés à l’heure de Toronto.
+`humidite_brut` contient la mesure brute et `humidite_pct` le pourcentage
+calibré, lorsqu’il est disponible.

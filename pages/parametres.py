@@ -33,10 +33,12 @@ def creer_page():
             parametres = {}
             try:
                 plante = Plante.model_validate(await lire_plante_api())
-                if plante.seuil_humidite is not None:
-                    parametres["humidite_min"] = plante.seuil_humidite
-                if plante.seuil_luminosite is not None:
-                    parametres["lux_min"] = plante.seuil_luminosite
+                parametres = {
+                    "humidite_min": plante.seuil_humidite,
+                    "lux_min": plante.seuil_luminosite,
+                    "duree_arrosage": plante.duree_arrosage,
+                    "automatique": plante.automatique,
+                }
             except ERREURS_LECTURE:
                 pass
             parametres.update(parametres_appliques() or {})
