@@ -10,7 +10,7 @@ from api_ferixu import ERREURS_LECTURE, date_locale, envoyer_api, lire_plante_ap
 from composants import CarteParametres
 from layout import mise_en_page
 from models import Configuration, Plante
-from temps_reel import abonne, notifier_resultats
+from temps_reel import abonne, notifier_resultats, suivre_commande
 
 def parametres_appliques() -> dict | None:
     """Renvoie la configuration appliquée par le Pi, reçue par MQTT.
@@ -43,7 +43,7 @@ def creer_page():
                 pass
             parametres.update(parametres_appliques() or {})
 
-            commandes_en_attente: set[str] = set()
+            commandes_en_attente: dict[str, float] = {}
 
             async def envoyer_configuration(configuration: Configuration) -> None:
                 """Envoie la configuration à l'API, qui la publie au Pi via le broker."""
@@ -51,8 +51,8 @@ def creer_page():
                     "PUT", "/api/configuration", configuration.model_dump()
                 )
                 if identifiant:
-                    commandes_en_attente.add(identifiant)
-                    ui.notify("Configuration envoyée au Pi", type="info")
+                    suivre_commande(commandes_en_attente, identifiant)
+                    ui.notify("Configuration acceptée par l’API. En attente du Pi.", type="info")
 
             with ui.element("section").classes("section"):
                 with ui.element("div").classes("history-grid"):

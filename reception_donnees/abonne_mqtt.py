@@ -5,6 +5,7 @@
 
 import json
 import threading
+from collections import OrderedDict
 from copy import deepcopy
 
 import paho.mqtt.client as mqtt
@@ -19,6 +20,8 @@ class AbonneMQTT:
     lisent le dernier message avec ui.timer, dans leur propre contexte NiceGUI.
     """
 
+    MAX_RESULTATS = 100
+
     def __init__(self, client_id: str, topics: list[str]) -> None:
         """Configure le client MQTT avec l'authentification et le TLS.
 
@@ -28,6 +31,7 @@ class AbonneMQTT:
         """
         self._topics = topics
         self._derniers: dict[str, dict] = {}
+        self._resultats: OrderedDict[str, dict] = OrderedDict()
         # Protège _derniers : écrit par le thread de paho, lu par NiceGUI
         self._verrou = threading.Lock()
 
@@ -74,6 +78,11 @@ class AbonneMQTT:
             message = self._derniers.get(topic)
             return deepcopy(message) if message is not None else None
 
+    def resultat(self, identifiant: str) -> dict | None:
+        """Renvoie la réponse du Pi à la commande identifiée."""
+        with self._verrou:
+            return deepcopy(self._resultats.get(identifiant))
+
     def _on_connect(self, client, userdata, flags, reason_code, properties):
         """S'abonne aux topics dès que le broker accepte la connexion."""
         if reason_code.is_failure:
@@ -98,3 +107,9 @@ class AbonneMQTT:
 
         with self._verrou:
             self._derniers[msg.topic] = donnees
+            identifiant = donnees.get("id")
+            if msg.topic == config.TOPIC_RESULTAT and isinstance(identifiant, str):
+                self._resultats[identifiant] = donnees
+                self._resultats.move_to_end(identifiant)
+                if len(self._resultats) > self.MAX_RESULTATS:
+                    self._resultats.popitem(last=False)

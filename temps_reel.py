@@ -3,6 +3,8 @@
 
 """Abonné MQTT partagé par toutes les pages et suivi des réponses du Pi."""
 
+from time import monotonic
+
 from nicegui import ui
 
 import config
@@ -14,22 +16,23 @@ abonne = AbonneMQTT(
     [config.TOPIC_STATUT, config.TOPIC_RESULTAT, config.TOPIC_CONFIGURATION],
 )
 
+DELAI_CONFIRMATION = 30
 
-def notifier_resultats(commandes_en_attente: set[str]) -> None:
-    """Affiche la réponse du Pi à une commande envoyée depuis cette page.
 
-    À appeler dans un ui.timer : compare l'id du dernier ferixu/resultat avec les
-    commandes envoyées par l'utilisateur de la page.
+def suivre_commande(commandes_en_attente: dict[str, float], identifiant: str) -> None:
+    """Note l’échéance à laquelle la page signale une réponse manquante."""
+    commandes_en_attente[identifiant] = monotonic() + DELAI_CONFIRMATION
 
-    Args:
-        commandes_en_attente (set[str]): Identifiants renvoyés par l'API.
-    """
-    resultat = abonne.dernier(config.TOPIC_RESULTAT)
-    if resultat is None or resultat.get("id") not in commandes_en_attente:
-        return
 
-    commandes_en_attente.discard(resultat["id"])
-    if resultat.get("succes"):
-        ui.notify(f"Pi : {resultat.get('message')}", type="positive")
-    else:
-        ui.notify(f"Pi : {resultat.get('message')}", type="negative")
+def notifier_resultats(commandes_en_attente: dict[str, float]) -> None:
+    """Affiche chaque réponse du Pi ou signale que son délai est écoulé."""
+    maintenant = monotonic()
+    for identifiant, echeance in tuple(commandes_en_attente.items()):
+        resultat = abonne.resultat(identifiant)
+        if resultat is not None:
+            del commandes_en_attente[identifiant]
+            type_notification = "positive" if resultat.get("succes") else "negative"
+            ui.notify(f"Pi : {resultat.get('message')}", type=type_notification)
+        elif maintenant >= echeance:
+            del commandes_en_attente[identifiant]
+            ui.notify("Le Pi n’a pas confirmé la commande.", type="warning")

@@ -56,7 +56,9 @@ d’inactivité, ouvre `/docs` sur l’URL de FastAPI puis réessaie.
 
 Les appels HTTP partent du serveur NiceGUI. Pour vérifier un clic sur une
 commande manuelle, cherche `Appel FastAPI POST /api/commandes` dans les
-journaux du service frontend sur Render.
+journaux du service frontend sur Render. Une commande acceptée par l’API
+reste en attente jusqu’à la confirmation du Pi. Après 30 secondes sans
+réponse, l’interface signale que le Pi n’a pas confirmé la commande.
 
 ## Structure selon `client-iot`
 
