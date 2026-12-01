@@ -15,6 +15,31 @@ python main.py
 
 Ouvrir http://localhost:8080. Pour arrêter le serveur, utiliser Ctrl+C.
 
+## Déploiement sur Render
+
+Pour la version du frontend connectée à FastAPI et à EMQX, crée un service
+web Python à partir de ce dépôt. Utilise `pip install -r requirements.txt`
+pour la construction et `python main.py` pour le démarrage, comme dans
+le [guide du cours](https://cours-5.gitbook.io/420-5p0-integration-dobjets-connectes/etapes-de-deploiement-api-et-client).
+Le certificat `emqxsl-ca.crt` doit être présent à la racine pour la connexion MQTT.
+
+Dans l’onglet **Environment** du service frontend, ajoute les variables
+du [fichier `.env.example`](.env.example) avec les valeurs de ton déploiement.
+
+| Variable | Valeur sur Render |
+| --- | --- |
+| `API_URL` | URL publique de FastAPI, par exemple `https://ferixu-api.onrender.com` |
+| `PLANTE_ID` | Identifiant configuré sur le Raspberry Pi, par exemple `1` |
+| `MQTT_HOTE` | Nom d’hôte du broker EMQX Cloud |
+| `MQTT_PORT` | `8883`, le port TLS du projet |
+| `MQTT_UTILISATEUR` | Nom d’utilisateur MQTT du frontend |
+| `MQTT_MOT_DE_PASSE` | Mot de passe MQTT du frontend, à saisir dans Render |
+
+Pour vérifier l’historique, ouvre la page **Historique** et vérifie qu’elle
+affiche les mesures de la plante enregistrées par l’ingestion. NiceGUI
+charge ces mesures via `API_URL`. Les variables MongoDB se configurent
+dans FastAPI et dans le service d’ingestion.
+
 ## Organisation
 
 - `main.py` : enregistrement des pages et lancement.
