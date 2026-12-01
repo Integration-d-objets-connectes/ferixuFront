@@ -4,6 +4,7 @@
 """Appels à l'API FastAPI et formatage commun des valeurs affichées."""
 
 from datetime import datetime
+from logging import getLogger
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -13,6 +14,7 @@ from pydantic import ValidationError
 import config
 
 ERREURS_LECTURE = (httpx.HTTPError, ValidationError, ValueError)
+JOURNAL = getLogger("uvicorn.error").getChild(__name__)
 
 
 async def lire_plante_api(ressource: str = ""):
@@ -45,6 +47,7 @@ async def envoyer_api(methode: str, route: str, donnees: dict) -> str | None:
         str | None: Identifiant de la commande, à comparer avec ferixu/resultat,
             ou None si l'envoi a échoué.
     """
+    JOURNAL.info("Appel FastAPI %s %s", methode, route)
     async with httpx.AsyncClient(timeout=5) as client:
         try:
             reponse = await client.request(
@@ -52,18 +55,37 @@ async def envoyer_api(methode: str, route: str, donnees: dict) -> str | None:
             )
             reponse.raise_for_status()
         except httpx.HTTPStatusError as erreur_http:
-            detail = erreur_http.response.json().get("detail", "Erreur inconnue")
-            # Erreur 422 : Pydantic renvoie une liste d'erreurs, on affiche la première
-            if isinstance(detail, list):
-                detail = detail[0]["msg"]
+            statut = erreur_http.response.status_code
+            detail = f"L’API a refusé la requête (HTTP {statut})."
+            try:
+                corps = erreur_http.response.json()
+            except ValueError:
+                corps = {}
+            if isinstance(corps, dict):
+                erreur = corps.get("detail")
+                if isinstance(erreur, str):
+                    detail = f"{erreur} (HTTP {statut})"
+                elif isinstance(erreur, list) and erreur and isinstance(erreur[0], dict):
+                    detail = erreur[0].get("msg") or detail
+            JOURNAL.warning("FastAPI %s %s → HTTP %s", methode, route, statut)
             ui.notify(detail, type="negative")
             return None
-        except httpx.HTTPError:
+        except httpx.RequestError as erreur:
+            JOURNAL.warning("FastAPI %s %s : %s", methode, route, type(erreur).__name__)
             ui.notify("Impossible de contacter l'API", type="negative")
             return None
 
     # 202 : la commande est partie, mais le Pi ne l'a pas encore appliquée
-    return reponse.json()["id"]
+    try:
+        corps = reponse.json()
+    except ValueError:
+        corps = {}
+    identifiant = corps.get("id") if isinstance(corps, dict) else None
+    if isinstance(identifiant, str) and identifiant:
+        return identifiant
+    JOURNAL.warning("FastAPI %s %s : réponse sans identifiant de commande", methode, route)
+    ui.notify("L’API n’a pas renvoyé d’identifiant de commande.", type="negative")
+    return None
 
 
 def date_locale(

@@ -12,10 +12,6 @@ from layout import mise_en_page
 from models import Configuration, Plante
 from temps_reel import abonne, notifier_resultats
 
-# Valeurs initiales du Pi (controleur.charger_etat), si rien n'est encore reçu
-PARAMETRES_DEFAUT = {"humidite_min": 30, "lux_min": 10000, "duree_arrosage": 3, "automatique": False}
-
-
 def parametres_appliques() -> dict | None:
     """Renvoie la configuration appliquée par le Pi, reçue par MQTT.
 
@@ -34,7 +30,7 @@ def creer_page():
     @ui.page("/parametres")
     async def page():
         with mise_en_page("Paramètres"):
-            parametres = dict(PARAMETRES_DEFAUT)
+            parametres = {}
             try:
                 plante = Plante.model_validate(await lire_plante_api())
                 if plante.seuil_humidite is not None:
@@ -58,7 +54,7 @@ def creer_page():
 
             with ui.element("section").classes("section"):
                 with ui.element("div").classes("history-grid"):
-                    CarteParametres(parametres, action_sur_envoi=envoyer_configuration)
+                    formulaire = CarteParametres(parametres, action_sur_envoi=envoyer_configuration)
 
                     with ui.card().classes("surface feature"):
                         ui.label("Configuration appliquée par le Pi").classes("card-heading")
@@ -80,10 +76,13 @@ def creer_page():
                 appliques = parametres_appliques()
                 if appliques is None:
                     return
+                formulaire.completer_champs_vides(appliques)
                 lignes["humidite_min"].text = nombre(appliques.get("humidite_min"))
                 lignes["lux_min"].text = nombre(appliques.get("lux_min"))
                 lignes["duree_arrosage"].text = nombre(appliques.get("duree_arrosage"))
-                lignes["automatique"].text = "Activé" if appliques.get("automatique") else "Désactivé"
+                lignes["automatique"].text = {
+                    True: "Activé", False: "Désactivé", None: "—"
+                }[appliques.get("automatique")]
                 lignes["horodatage"].text = date_locale(appliques.get("horodatage"))
 
             rafraichir()

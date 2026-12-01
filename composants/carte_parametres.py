@@ -56,10 +56,32 @@ class CarteParametres(ui.card):
                     "La durée doit être entre 0,1 et 3 s": lambda v: v is not None and 0.1 <= v <= 3
                 },
             )
-            self._automatique = ui.switch(
-                "Arrosage automatique", value=bool(parametres.get("automatique"))
+            self._automatique = ui.select(
+                {True: "Activé", False: "Désactivé"},
+                label="Arrosage automatique",
+                value=parametres.get("automatique"),
             )
             ui.button("Envoyer au Pi", icon="send", on_click=self._envoyer)
+
+        self._champs_a_completer = {
+            nom: champ
+            for nom, champ in (
+                ("humidite_min", self._humidite),
+                ("lux_min", self._lux),
+                ("duree_arrosage", self._duree),
+                ("automatique", self._automatique),
+            )
+            if champ.value is None
+        }
+
+    def completer_champs_vides(self, parametres: dict) -> None:
+        """Préremplit les champs encore inconnus à la réception du statut du Pi."""
+        for nom, champ in tuple(self._champs_a_completer.items()):
+            if champ.value is not None:
+                del self._champs_a_completer[nom]
+            elif parametres.get(nom) is not None:
+                champ.value = parametres[nom]
+                del self._champs_a_completer[nom]
 
     async def _envoyer(self) -> None:
         """Valide le formulaire, puis transmet la configuration à la page."""
@@ -67,12 +89,15 @@ class CarteParametres(ui.card):
         # all() sur une liste : valider chaque champ pour afficher tous les messages
         if not all([champ.validate() for champ in champs]):
             return
+        if self._automatique.value is None:
+            ui.notify("Choisis le mode d’arrosage automatique.", type="negative")
+            return
         try:
             configuration = Configuration(
                 humidite_min=float(self._humidite.value),
                 lux_min=float(self._lux.value),
                 duree_arrosage=float(self._duree.value),
-                automatique=bool(self._automatique.value),
+                automatique=self._automatique.value,
             )
         except ValidationError as erreur:
             ui.notify(erreur.errors()[0]["msg"], type="negative")
