@@ -20,6 +20,8 @@ class Plante(BaseModel):
     intervalle_arrosage: int = 30
     seuil_humidite: float | None = None
     seuil_luminosite: float | None = None
+    duree_arrosage: float | None = None
+    automatique: bool | None = None
     dernier_arrosage: datetime | None = None
     arrosages_en_24h: int = 0
     horodatage: datetime | None = None
