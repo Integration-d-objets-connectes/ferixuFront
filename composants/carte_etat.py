@@ -1,0 +1,69 @@
+# @author Félix Lachapelle
+# @author Claude (coéquipier IA)
+
+from nicegui import ui
+
+from api_ferixu import date_locale
+
+# Couleur du feu tricolore publiée par le Pi -> état du système affiché
+ETATS = {
+    "vert": ("État normal", "check_circle", "text-green-700"),
+    "jaune": ("À surveiller", "warning", "text-amber-600"),
+    "rouge": ("Alerte", "error", "text-red-600"),
+    "inconnu": ("Données incomplètes", "help", "text-gray-500"),
+}
+
+
+class CarteEtat(ui.card):
+    """État du système (normal ou alerte), de la pompe et de la connexion au broker."""
+
+    def __init__(self) -> None:
+        """Crée la carte; les valeurs arrivent avec le premier statut du Pi."""
+        super().__init__()
+        self.classes("surface feature")
+        with self:
+            ui.label("État du système").classes("card-heading")
+            with ui.row().classes("items-center gap-2"):
+                self._icone = ui.icon("help").classes("text-3xl text-gray-500")
+                self._label_etat = ui.label("En attente du Pi…").classes("text-xl font-bold")
+            self._lignes = {}
+            for nom in ("Pompe", "Heures de lumière aujourd'hui", "Prochain arrosage automatique",
+                        "Dernier statut du Pi", "Broker MQTT", "Erreurs"):
+                with ui.row().classes("activity-row"):
+                    ui.label(nom)
+                    self._lignes[nom] = ui.label("—").classes("activity-value")
+
+    def mettre_a_jour(self, statut: dict | None, broker_connecte: bool) -> None:
+        """Affiche le dernier statut publié par le Pi sur ferixu/statut.
+
+        Args:
+            statut (dict | None): Payload du statut, ou None si rien n'est reçu.
+            broker_connecte (bool): État de la connexion de l'application au broker.
+        """
+        self._lignes["Broker MQTT"].text = "Connecté" if broker_connecte else "Déconnecté"
+        if statut is None:
+            return
+
+        texte, icone, couleur = ETATS.get(statut.get("couleur"), ETATS["inconnu"])
+        self._label_etat.text = texte
+        self._icone.name = icone
+        self._icone.classes(replace=f"text-3xl {couleur}")
+
+        if statut.get("pompe_active"):
+            pompe = "En marche"
+        elif statut.get("pompe_disponible"):
+            pompe = "Arrêtée"
+        else:
+            pompe = "Non configurée"
+        self._lignes["Pompe"].text = pompe
+        self._lignes["Heures de lumière aujourd'hui"].text = (
+            f"{statut.get('heures_lumiere', 0):.1f} h"
+        )
+        self._lignes["Prochain arrosage automatique"].text = date_locale(
+            statut.get("prochain_auto")
+        )
+        self._lignes["Dernier statut du Pi"].text = date_locale(statut.get("horodatage"))
+        erreurs = statut.get("erreurs") or {}
+        self._lignes["Erreurs"].text = (
+            ", ".join(f"{nom} : {message}" for nom, message in erreurs.items()) or "Aucune"
+        )

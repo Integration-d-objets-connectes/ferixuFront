@@ -1,25 +1,36 @@
-from nicegui import ui
+# @author Félix Lachapelle
+# @author Claude (coéquipier IA)
 
-from models.donnees_exemple import Mesure
+from nicegui import ui
 
 
 class CarteMesure(ui.card):
-    """Affiche une mesure et sa description dans une carte."""
-    def __init__(self, mesure: Mesure) -> None:
-        """Construit la carte à partir des données de la mesure.
+    """Affiche une mesure avec son unité, mise à jour en temps réel."""
+
+    def __init__(self, titre: str, icone: str, valeur: str = "—", unite: str = "") -> None:
+        """Crée la carte avec sa valeur initiale.
 
         Args:
-            mesure (Mesure): Données de la mesure à afficher.
+            titre (str): Nom de la mesure.
+            icone (str): Icône Material affichée.
+            valeur (str): Valeur initiale déjà formatée.
+            unite (str): Unité affichée après la valeur.
         """
         super().__init__()
-        self.classes('surface metric')
+        self.classes("surface metric")
         with self:
-            ui.icon(mesure.icone).classes('metric-icon')
-            ui.label(mesure.titre).classes('metric-title')
-            with ui.row().classes('metric-value items-baseline gap-2'):
-                ui.label(mesure.valeur).classes('word' if not mesure.unite else '')
-                if mesure.unite:
-                    ui.label(mesure.unite).classes('unit')
-            if mesure.titre == 'Humidité du sol':
-                ui.html('<div class="progress"><i style="width:46%"></i></div>')
-            ui.label(mesure.description).classes('description')
+            ui.icon(icone).classes("metric-icon")
+            ui.label(titre).classes("metric-title")
+            with ui.row().classes("metric-value items-baseline gap-2"):
+                self._label_valeur = ui.label().classes("word" if not unite else "")
+                self._label_unite = ui.label(unite).classes("unit")
+        self.mettre_a_jour(valeur)
+
+    def mettre_a_jour(self, valeur: str) -> None:
+        """Remplace la valeur affichée; l'unité est cachée sans valeur.
+
+        Args:
+            valeur (str): Nouvelle valeur déjà formatée.
+        """
+        self._label_valeur.text = valeur
+        self._label_unite.set_visibility(bool(self._label_unite.text) and valeur != "—")

@@ -1,9 +1,12 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
 class Arrosage(BaseModel):
-    """Un événement d'arrosage, automatique ou manuel."""
+    """Un arrosage, renvoyé par GET /api/plantes/{id}/arrosages."""
 
-    auto: bool
-    horodatage: str
     plante_id: int
+    horodatage: datetime
+    auto: bool
+    mode: str | None = None

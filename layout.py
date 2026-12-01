@@ -29,9 +29,7 @@ def mise_en_page(page_active: str):
     with ui.element('main').classes('content'):
         with ui.element('header').classes('topbar'):
             ui.label(f'POUSSE / {page_active.upper()}')
-            ui.label('MAQUETTE · DONNÉES D’EXEMPLE').classes('demo')
         ui.label(page_active).classes('page-title')
         yield
         with ui.element('footer').classes('footer'):
             ui.label('Pousse · Projet Ferixu')
-            ui.label('Maquette non connectée au matériel · valeurs d’exemple')
