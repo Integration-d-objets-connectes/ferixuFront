@@ -15,6 +15,18 @@ def creer_page():
         # Déjà connecté : inutile d'afficher le formulaire
         if est_connecte():
             return RedirectResponse("/")
+
+        def try_login() -> None:
+            if not (nom.validate() & mot_de_passe.validate()):
+                return
+
+            if verifier_identifiants(nom.value, mot_de_passe.value):
+                connecter(nom.value)
+                ui.navigate.to(redirect_to)  # Retour à la page demandée au départ
+            else:
+                nom.error = ""  # champ en rouge, sans message
+                mot_de_passe.error = "Nom d'utilisateur ou mot de passe invalide"
+
         nom = (
             ui.input("Nom d'utilisateur",
                     validation={"Entrez votre nom d'utilisateur": lambda valeur: bool(valeur)})
@@ -26,14 +38,3 @@ def creer_page():
             validation={"Entrez votre mot de passe": lambda valeur: bool(valeur)},
         ).on("keydown.enter", try_login)
         ui.button("Se connecter", on_click=try_login)
-    
-        def try_login() -> None:
-            if not (nom.validate() & mot_de_passe.validate()):
-                return
-
-            if verifier_identifiants(nom.value, mot_de_passe.value):
-                connecter(nom.value)
-                ui.navigate.to(redirect_to)  # Retour à la page demandée au départ
-            else:
-                nom.error = ""  # champ en rouge, sans message
-                mot_de_passe.error = "Nom d'utilisateur ou mot de passe invalide"

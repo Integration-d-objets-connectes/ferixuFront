@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.responses import RedirectResponse
 from nicegui import app, ui
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from auth.session import est_connecte
 import config
@@ -24,15 +25,6 @@ vue_ensemble.creer_page()
 historique.creer_page()
 parametres.creer_page()
 
-if __name__ in {'__main__', '__mp_main__'}:
-    ui.run(
-        title='Pousse · Ferixu',
-        port=int(getenv('PORT', '8080')),
-        reload=False,
-        storage_secret=config.STORAGE_SECRET,
-        session_middleware_kwargs={"max_age": 8 * 60 * 60},
-    )
-
 @app.add_middleware
 class AuthMiddleware(BaseHTTPMiddleware):
     """Redirige vers la page de connexion toute requête d'un utilisateur non connecté."""
@@ -46,3 +38,13 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
         # Sinon : vers la connexion, en retenant la page demandée
         return RedirectResponse(f"/connexion?redirect_to={chemin}")
+
+
+if __name__ in {'__main__', '__mp_main__'}:
+    ui.run(
+        title='Pousse · Ferixu',
+        port=int(getenv('PORT', '8080')),
+        reload=False,
+        storage_secret=config.STORAGE_SECRET,
+        session_middleware_kwargs={"max_age": 8 * 60 * 60},
+    )
