@@ -15,6 +15,8 @@ import config
 
 ERREURS_LECTURE = (httpx.HTTPError, ValidationError, ValueError)
 JOURNAL = getLogger("uvicorn.error").getChild(__name__)
+# Clé exigée par l'API sur chaque requête (voir verifier_cle dans l'API)
+ENTETES_API = {"X-API-Key": config.API_CLE}
 
 
 async def lire_plante_api(ressource: str = ""):
@@ -27,7 +29,7 @@ async def lire_plante_api(ressource: str = ""):
         Any: Réponse JSON de l'API.
     """
     url = f"{config.API_URL.rstrip('/')}/api/plantes/{config.PLANTE_ID}{ressource}"
-    async with httpx.AsyncClient(timeout=5) as client:
+    async with httpx.AsyncClient(timeout=5, headers=ENTETES_API) as client:
         reponse = await client.get(url)
         reponse.raise_for_status()
         return reponse.json()
@@ -48,7 +50,7 @@ async def envoyer_api(methode: str, route: str, donnees: dict) -> str | None:
             ou None si l'envoi a échoué.
     """
     JOURNAL.info("Appel FastAPI %s %s", methode, route)
-    async with httpx.AsyncClient(timeout=5) as client:
+    async with httpx.AsyncClient(timeout=5, headers=ENTETES_API) as client:
         try:
             reponse = await client.request(
                 methode, f"{config.API_URL.rstrip('/')}{route}", json=donnees
