@@ -109,13 +109,19 @@ def date_locale(
     return date.astimezone(ZoneInfo(config.FUSEAU_HORAIRE)).strftime(format_date)
 
 
-def nombre(valeur: float | None) -> str:
-    """Formate un nombre sans zéros inutiles, ou un tiret s'il est absent.
+def nombre(valeur: float | None, *, decimales: int | None = None) -> str:
+    """Formate un nombre, ou affiche un tiret si la valeur est absente.
 
     Args:
         valeur (float | None): Valeur à afficher.
+        decimales (int | None): Précision fixe au format québécois. Sans
+            précision explicite, le format compact est utilisé.
 
     Returns:
         str: Texte affiché.
     """
-    return "—" if valeur is None else f"{valeur:g}"
+    if valeur is None:
+        return "—"
+    if decimales is None:
+        return f"{valeur:g}"
+    return f"{valeur:,.{decimales}f}".replace(",", "\u202f").replace(".", ",")

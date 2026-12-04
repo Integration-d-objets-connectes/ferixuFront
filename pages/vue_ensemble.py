@@ -41,13 +41,16 @@ def creer_page():
                     ).classes("subtle")
                 with ui.element("div").classes("metrics"):
                     carte_humidite = CarteMesure(
-                        "Humidité du sol", "water_drop", nombre(plante.humidite_pct), "%"
+                        "Humidité du sol", "water_drop",
+                        nombre(plante.humidite_pct, decimales=0), "%",
                     )
                     carte_temperature = CarteMesure(
                         "Température du sol", "device_thermostat",
-                        nombre(plante.temperature_c), "°C",
+                        nombre(plante.temperature_c, decimales=1), "°C",
                     )
-                    carte_lux = CarteMesure("Luminosité", "light_mode", nombre(plante.lux), "lux")
+                    carte_lux = CarteMesure(
+                        "Luminosité", "light_mode", nombre(plante.lux, decimales=0), "lux"
+                    )
                     carte_reservoir = CarteMesure("Réservoir", "water", RESERVOIR[plante.eau_vide])
 
             with ui.element("section").classes("section"):
@@ -87,9 +90,9 @@ def creer_page():
 
                 mesures = statut.get("mesures", {})
                 sol = mesures.get("sol", {})
-                carte_humidite.mettre_a_jour(nombre(sol.get("humidite_pct")))
-                carte_temperature.mettre_a_jour(nombre(sol.get("temperature_c")))
-                carte_lux.mettre_a_jour(nombre(mesures.get("lumiere", {}).get("lux")))
+                carte_humidite.mettre_a_jour(nombre(sol.get("humidite_pct"), decimales=0))
+                carte_temperature.mettre_a_jour(nombre(sol.get("temperature_c"), decimales=1))
+                carte_lux.mettre_a_jour(nombre(mesures.get("lumiere", {}).get("lux"), decimales=0))
                 carte_reservoir.mettre_a_jour(RESERVOIR[mesures.get("eau", {}).get("vide")])
                 label_maj.text = f"Dernière mise à jour · {date_locale(statut.get('horodatage'))}"
                 dernier = statut.get("dernier_arrosage") or {}
