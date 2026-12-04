@@ -1,5 +1,5 @@
 from contextlib import contextmanager
-from auth import deconnecter, nom_utilisateur
+from auth.session import deconnecter, nom_utilisateur
 
 from nicegui import ui
 
