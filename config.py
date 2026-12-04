@@ -33,6 +33,7 @@ def _lecture_env(nom: str) -> str:
 
 # ---- API ---- #
 API_URL = _lecture_env("API_URL")
+API_CLE = _lecture_env("API_CLE")
 # Identifiant de la plante affichée (PLANTE_ID du Pi)
 PLANTE_ID = int(os.getenv("PLANTE_ID", "1"))
 
@@ -59,3 +60,8 @@ PERIODE_RAFRAICHISSEMENT = 2
 FUSEAU_HORAIRE = "America/Toronto"
 # Format québécois de la vitrine linguistique : 2026-12-08 14 h 30
 FORMAT_DATE_HEURE = "%Y-%m-%d %H h %M"
+
+# ---- Authentification ---- #
+# Signe le cookie de session de NiceGUI (app.storage.user)
+STORAGE_SECRET = _lecture_env("STORAGE_SECRET")
+FICHIER_UTILISATEURS = RACINE / _lecture_env("FICHIER_UTILISATEURS")

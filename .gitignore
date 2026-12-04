@@ -4,3 +4,5 @@ __pycache__/
 .idea/
 .nicegui/
 .env
+.nicegui/
+utilisateurs.json

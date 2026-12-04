@@ -1,9 +1,15 @@
 from contextlib import contextmanager
+from auth import deconnecter, nom_utilisateur
 
 from nicegui import ui
 
 ROUTES = {'Vue d’ensemble': '/', 'Historique': '/historique', 'Paramètres': '/parametres'}
 
+
+def entete(onglet_actif: str) -> None:
+     with ui.header(bordered=True).classes("items-center justify-between"):
+         ...
+        
 
 @contextmanager
 def mise_en_page(page_active: str):
@@ -25,6 +31,12 @@ def mise_en_page(page_active: str):
                 lien = ui.link(nom, route).classes('nav-link')
                 if nom == page_active:
                     lien.classes('active').props('aria-current=page')
+        with ui.row().classes("items-center gap-2"):
+                    ui.label(nom_utilisateur()).classes("text-white")
+                    ui.button("Déconnexion", icon="logout", on_click=deconnecter).props(
+                        "flat"
+                    ).classes("text-white")
+                    
         ui.label('Un peu d’attention,\nau bon moment.').classes('aside-bottom')
     with ui.element('main').classes('content'):
         with ui.element('header').classes('topbar'):
@@ -33,3 +45,5 @@ def mise_en_page(page_active: str):
         yield
         with ui.element('footer').classes('footer'):
             ui.label('Pousse · Projet Ferixu')
+
+    
