@@ -14,6 +14,20 @@ ETATS = {
 }
 
 
+def _formater_duree_lumiere(heures: float | None) -> str:
+    """Affiche le cumul du Pi dans une unité adaptée à sa durée."""
+    if heures is None:
+        return "—"
+
+    minutes, secondes = divmod(round(heures * 3600), 60)
+    heures_entieres, minutes = divmod(minutes, 60)
+    if heures_entieres:
+        return f"{heures_entieres} h {minutes:02d} min"
+    if minutes:
+        return f"{minutes} min {secondes:02d} s"
+    return f"{secondes} s"
+
+
 class CarteEtat(ui.card):
     """État du système (normal ou alerte), de la pompe et de la connexion au broker."""
 
@@ -27,7 +41,7 @@ class CarteEtat(ui.card):
                 self._icone = ui.icon("help").classes("text-3xl text-gray-500")
                 self._label_etat = ui.label("En attente du Pi…").classes("text-xl font-bold")
             self._lignes = {}
-            for nom in ("Pompe", "Heures de lumière aujourd'hui", "Prochain arrosage automatique",
+            for nom in ("Pompe", "Lumière suffisante aujourd’hui", "Prochain arrosage automatique",
                         "Dernier statut du Pi", "Broker MQTT", "Erreurs"):
                 with ui.row().classes("activity-row"):
                     ui.label(nom)
@@ -56,8 +70,8 @@ class CarteEtat(ui.card):
         else:
             pompe = "Non configurée"
         self._lignes["Pompe"].text = pompe
-        self._lignes["Heures de lumière aujourd'hui"].text = (
-            f"{statut.get('heures_lumiere', 0):.1f} h"
+        self._lignes["Lumière suffisante aujourd’hui"].text = _formater_duree_lumiere(
+            statut.get("heures_lumiere")
         )
         self._lignes["Prochain arrosage automatique"].text = date_locale(
             statut.get("prochain_auto")
