@@ -9,20 +9,19 @@ from nicegui import ui
 # Actions acceptées par POST /api/commandes et par le contrôleur du Pi
 ACTIONS = {
     "arroser": ("Arroser maintenant", "water_drop"),
-    "tester_pompe": ("Tester la pompe", "build"),
     "tester_feu": ("Tester le feu", "traffic"),
 }
 
 
 class CarteCommandes(ui.card):
-    """Pilotage manuel des actionneurs (EF14, EF16, EF17)."""
+    """Pilotage manuel des actionneurs (EF14 et EF17)."""
 
     def __init__(self, action_sur_envoi: Callable[[str], Awaitable[None]]) -> None:
         """Crée un bouton par commande manuelle.
 
         Args:
             action_sur_envoi (Callable[[str], Awaitable[None]]): Fonction appelée
-                avec l'action choisie (arroser, tester_pompe ou tester_feu).
+                avec l'action choisie (arroser ou tester_feu).
         """
         super().__init__()
         self.classes("surface feature")
