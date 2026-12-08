@@ -56,7 +56,8 @@ def creer_page():
                                 'grid': {'left': 60, 'right': 20, 'top': 35, 'bottom': 50},
                                 'xAxis': {'type': 'category', 'data': [date_locale(m.horodatage, '%m-%d %H h %M') for m in lumiere]},
                                 'yAxis': {'type': 'value', 'name': 'lux'},
-                                'series': [{'name': 'Luminosité', 'type': 'line', 'data': [m.lux for m in lumiere]}],
+                                # Lux arrondis à l'unité pour l'infobulle du graphique
+                                'series': [{'name': 'Luminosité', 'type': 'line', 'data': [round(m.lux) for m in lumiere]}],
                             }).classes('chart')
                         else:
                             ui.label('Aucune mesure de luminosité sur la période.').classes('subtle')
