@@ -1,5 +1,6 @@
-"""De la démo de la Mme
-"""
+# @author Eric
+
+"""Vérification des comptes du fichier des utilisateurs, adaptée de la démo du cours."""
 import json
 
 from argon2 import PasswordHasher

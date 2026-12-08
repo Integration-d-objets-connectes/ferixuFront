@@ -1,5 +1,5 @@
 # @author Félix Lachapelle
-# @author Claude (coéquipier IA)
+# @author Eric
 
 """Tableau de bord : état du système en temps réel (MQTT) et pilotage manuel."""
 
@@ -101,7 +101,8 @@ def creer_page():
                 label_arrosage.text = date_locale(dernier.get("horodatage"))
                 label_24h.text = nombre(statut.get("arrosages_en_24h"))
 
-                # Notification : passage en état d'alerte (feu rouge)
+                # Notification d'Eric : passage en état d'alerte (feu rouge).
+                # Celle de Félix (réponse du Pi aux commandes) est dans temps_reel.py.
                 couleur = statut.get("couleur")
                 if couleur == "rouge" and etat_page["couleur"] not in (None, "rouge"):
                     ui.notify(

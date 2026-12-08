@@ -1,5 +1,4 @@
 # @author Félix Lachapelle
-# @author Claude (coéquipier IA)
 
 from collections.abc import Awaitable, Callable
 from functools import partial

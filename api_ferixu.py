@@ -1,5 +1,4 @@
 # @author Félix Lachapelle
-# @author Claude (coéquipier IA)
 
 """Appels à l'API FastAPI et formatage commun des valeurs affichées."""
 

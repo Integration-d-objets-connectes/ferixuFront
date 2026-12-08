@@ -1,3 +1,5 @@
+# @author Félix Lachapelle
+
 from datetime import datetime
 
 from pydantic import BaseModel

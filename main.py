@@ -1,3 +1,6 @@
+# @author Félix Lachapelle
+# @author Eric
+
 """Enregistre les pages NiceGUI et lance l’interface Ferixu."""
 
 from os import getenv

@@ -1,5 +1,4 @@
 # @author Félix Lachapelle
-# @author Claude (coéquipier IA)
 
 """Abonné MQTT partagé par toutes les pages et suivi des réponses du Pi."""
 

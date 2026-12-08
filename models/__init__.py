@@ -1,3 +1,5 @@
+# @author Félix Lachapelle
+
 from .arrosage import Arrosage
 from .configuration import Configuration
 from .lumiere import Lumiere

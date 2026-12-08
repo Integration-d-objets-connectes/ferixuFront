@@ -1,5 +1,4 @@
 # @author Félix Lachapelle
-# @author Claude (coéquipier IA)
 
 """Configuration du Pi : formulaire validé et configuration appliquée."""
 

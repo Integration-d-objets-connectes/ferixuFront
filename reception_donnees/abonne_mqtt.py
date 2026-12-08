@@ -1,5 +1,4 @@
 # @author Félix Lachapelle
-# @author Claude (coéquipier IA)
 
 """Abonné MQTT de l'application cliente, repris de reception_donnees de demo-broker-thread."""
 

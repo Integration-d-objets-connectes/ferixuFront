@@ -1,8 +1,10 @@
+# @author Eric
+
 """Génère le hash argon2id d'un mot de passe, à copier dans utilisateurs.json.
 
 Le script ne modifie aucun fichier : il affiche seulement le hash.
 
-De la démo de la madame
+Adapté de la démo du cours.
 
 Usage (depuis la racine du projet) :
     python -m auth.generer_hash

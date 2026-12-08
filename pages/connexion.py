@@ -1,3 +1,7 @@
+# @author Eric
+
+"""Page de connexion : formulaire validé et vérification des identifiants."""
+
 from fastapi.responses import RedirectResponse
 from nicegui import ui
 

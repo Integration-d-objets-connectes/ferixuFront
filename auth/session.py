@@ -1,5 +1,6 @@
-"""De la démo de la Mme
-"""
+# @author Eric
+
+"""Session de l'utilisateur connecté, adaptée de la démo du cours."""
 from nicegui import app, ui
 
 

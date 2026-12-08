@@ -1,3 +1,9 @@
+# @author Félix Lachapelle
+# @author Eric
+
+"""Page Historique : graphiques alimentés par l'historique MongoDB, lu par l'API."""
+
+
 import asyncio
 
 from nicegui import ui
@@ -28,6 +34,7 @@ def creer_page():
             with ui.element('section').classes('section'):
                 ui.label('Historique des mesures').classes('section-heading section-title')
                 with ui.element('div').classes('history-grid'):
+                    # Graphique de Félix : humidité et température du sol, deux axes (EF19)
                     with ui.card().classes('surface history-card'):
                         ui.label('Humidité et température du sol').classes('small-heading')
                         if sol:
@@ -49,6 +56,7 @@ def creer_page():
                             }).classes('chart')
                         else:
                             ui.label('Aucune mesure du sol sur la période.').classes('subtle')
+                    # Graphique d'Eric : luminosité en lux (EF20)
                     with ui.card().classes('surface history-card'):
                         ui.label('Luminosité').classes('small-heading')
                         if lumiere:

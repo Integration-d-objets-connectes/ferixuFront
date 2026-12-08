@@ -1,5 +1,5 @@
 # @author Félix Lachapelle
-# @author Claude (coéquipier IA)
+# @author Eric
 
 """Ceci est le fichier de configuration centrale de l'application client"""
 

@@ -1,3 +1,8 @@
+# @author Félix Lachapelle
+# @author Eric
+
+"""Mise en page commune : menu, compte de l'utilisateur et structure des pages."""
+
 from contextlib import contextmanager
 from auth.session import deconnecter, nom_utilisateur
 

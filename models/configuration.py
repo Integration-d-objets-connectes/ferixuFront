@@ -1,5 +1,4 @@
 # @author Félix Lachapelle
-# @author Claude (coéquipier IA)
 
 from pydantic import BaseModel, ConfigDict, Field
 
