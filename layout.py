@@ -31,12 +31,13 @@ def mise_en_page(page_active: str):
                 lien = ui.link(nom, route).classes('nav-link')
                 if nom == page_active:
                     lien.classes('active').props('aria-current=page')
-        with ui.row().classes("items-center gap-2"):
-                    ui.label(nom_utilisateur()).classes("text-white")
-                    ui.button("Déconnexion", icon="logout", on_click=deconnecter).props(
-                        "flat"
-                    ).classes("text-white")
-                    
+        # Couleurs du thème : le blanc de Quasar était invisible sur le fond pâle du menu
+        with ui.row().classes("compte items-center gap-2"):
+            ui.label(nom_utilisateur()).classes("compte-nom")
+            ui.button(
+                "Déconnexion", icon="logout", color=None, on_click=deconnecter
+            ).props("flat no-caps").classes("deconnexion")
+
         ui.label('Un peu d’attention,\nau bon moment.').classes('aside-bottom')
     with ui.element('main').classes('content'):
         with ui.element('header').classes('topbar'):
