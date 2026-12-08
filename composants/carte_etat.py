@@ -1,9 +1,8 @@
-# @author Félix Lachapelle
-# @author Claude (coéquipier IA)
+# @author Eric
 
 from nicegui import ui
 
-from api_ferixu import date_locale
+from api_ferixu import date_locale, nombre
 
 # Couleur du feu tricolore publiée par le Pi -> état du système affiché
 ETATS = {
@@ -26,6 +25,31 @@ def _formater_duree_lumiere(heures: float | None) -> str:
     if minutes:
         return f"{minutes} min {secondes:02d} s"
     return f"{secondes} s"
+
+
+def _texte_prochain_arrosage(statut: dict) -> str:
+    """Donne l'heure du prochain arrosage automatique, ou la raison de son absence."""
+    parametres = statut.get("parametres") or {}
+    mesures = statut.get("mesures") or {}
+    humidite = (mesures.get("sol") or {}).get("humidite_pct")
+    seuil = parametres.get("humidite_min")
+
+    if not parametres.get("automatique"):
+        return "Aucun : mode automatique désactivé"
+    if statut.get("pompe_active"):
+        return "Arrosage en cours"
+    if (mesures.get("eau") or {}).get("vide"):
+        return "Bloqué : réservoir vide"
+    if humidite is None or seuil is None:
+        return "En attente d’une lecture du sol"
+    if humidite >= seuil:
+        return (
+            f"Pas nécessaire : sol à {nombre(humidite, decimales=0)} % "
+            f"(seuil {nombre(seuil, decimales=0)} %)"
+        )
+    if statut.get("prochain_auto"):
+        return date_locale(statut["prochain_auto"])
+    return "À la prochaine lecture du sol"
 
 
 class CarteEtat(ui.card):
@@ -73,9 +97,7 @@ class CarteEtat(ui.card):
         self._lignes["Lumière suffisante aujourd’hui"].text = _formater_duree_lumiere(
             statut.get("heures_lumiere")
         )
-        self._lignes["Prochain arrosage automatique"].text = date_locale(
-            statut.get("prochain_auto")
-        )
+        self._lignes["Prochain arrosage automatique"].text = _texte_prochain_arrosage(statut)
         self._lignes["Dernier statut du Pi"].text = date_locale(statut.get("horodatage"))
         erreurs = statut.get("erreurs") or {}
         self._lignes["Erreurs"].text = (
