@@ -9,8 +9,10 @@ from models import Lumiere, TemperatureHumidite
 
 
 def creer_page():
+    """Enregistre la page /historique."""
     @ui.page('/historique')
     async def page():
+        """Affiche les graphiques du sol et de la luminosité à partir de l'historique de l'API."""
         with mise_en_page('Historique'):
             try:
                 donnees_sol, donnees_lumiere = await asyncio.gather(

@@ -16,8 +16,10 @@ RESERVOIR = {True: "Vide", False: "Suffisant", None: "—"}
 
 
 def creer_page():
+    """Enregistre la page d'accueil /."""
     @ui.page("/")
     async def page():
+        """Affiche les dernières mesures, l'état du système, les commandes et l'arrosage."""
         with mise_en_page("Vue d’ensemble"):
             # Dernier état enregistré (API), remplacé ensuite par le temps réel (MQTT)
             try:

@@ -27,8 +27,10 @@ def parametres_appliques() -> dict | None:
 
 
 def creer_page():
+    """Enregistre la page /parametres."""
     @ui.page("/parametres")
     async def page():
+        """Affiche le formulaire de configuration et la configuration appliquée par le Pi."""
         with mise_en_page("Paramètres"):
             parametres = {}
             try:

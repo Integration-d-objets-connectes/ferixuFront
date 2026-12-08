@@ -6,10 +6,6 @@ from nicegui import ui
 ROUTES = {'Vue d’ensemble': '/', 'Historique': '/historique', 'Paramètres': '/parametres'}
 
 
-def entete(onglet_actif: str) -> None:
-     with ui.header(bordered=True).classes("items-center justify-between"):
-         ...
-        
 
 @contextmanager
 def mise_en_page(page_active: str):

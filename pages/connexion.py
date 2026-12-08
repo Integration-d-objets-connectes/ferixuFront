@@ -6,8 +6,17 @@ from auth.utilisateur import verifier_identifiants
 
 
 def creer_page():
+    """Enregistre la page de connexion /connexion."""
     @ui.page('/connexion')
     async def page(redirect_to: str = "/") -> RedirectResponse | None:
+        """Affiche le formulaire de connexion, ou redirige si l'utilisateur est déjà connecté.
+
+        Args:
+            redirect_to (str): Page interne à ouvrir après la connexion.
+
+        Returns:
+            RedirectResponse | None: Redirection vers l'accueil si déjà connecté.
+        """
         # Sécurité : n'accepter que les chemins internes (évite une redirection vers un autre site)
         if not redirect_to.startswith("/") or redirect_to.startswith("//"):
             redirect_to = "/"
@@ -17,6 +26,7 @@ def creer_page():
             return RedirectResponse("/")
 
         def try_login() -> None:
+            """Valide les champs, vérifie les identifiants puis ouvre la page demandée."""
             if not (nom.validate() & mot_de_passe.validate()):
                 return
 
