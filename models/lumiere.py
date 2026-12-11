@@ -1,9 +1,13 @@
+# @author Eric
+
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
 class Lumiere(BaseModel):
-    """Une mesure de lumière de l'historique d'une plante."""
+    """Une mesure de lumière, renvoyée par GET /api/plantes/{id}/lumiere."""
 
+    horodatage: datetime
     lux: float
-    horodatage: str
-    plante_id: int
+    plante_id: int | None = None

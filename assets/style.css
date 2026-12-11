@@ -10,6 +10,9 @@ body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-u
 .nav-link { padding:12px 14px; text-decoration:none; color:#4f5d4f; border-radius:9px; }
 .nav-link:hover,.nav-link.active { background:#dfe9d9; color:#315a39; }
 .nav-link.active { font-weight:700; }
+.compte { margin-top:28px; }
+.compte-nom { color:var(--ink); font-weight:650; }
+.deconnexion.q-btn { color:var(--green); }
 .aside-bottom { margin-top:auto; white-space:pre-line; color:#5d6a5c; font-size:12px; }
 .content { max-width:1200px; margin-left:238px; padding:0 clamp(25px,4.5vw,72px); }
 .topbar { height:80px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px; color:#5d6a5c; font-size:12px; letter-spacing:.08em; }
